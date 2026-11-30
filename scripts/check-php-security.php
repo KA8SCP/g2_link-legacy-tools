@@ -11,6 +11,9 @@ function dashboardPhpPackageFixed($version, $release, $vendor)
         preg_match('/^8\.el9_8(?:\.([0-9]+)|\.alma\.([0-9]+))$/D', $release, $m)) {
         return (isset($m[1]) && (int)$m[1] >= 1) || (isset($m[2]) && (int)$m[2] >= 1);
     }
+    // AlmaLinux AppStream EL9.9: both PHP2Shell CVEs documented in 8.el9_9.2.
+    if (stripos($vendor, 'AlmaLinux') !== false && $version === '8.0.30' &&
+        preg_match('/^8\.el9_9\.([0-9]+)$/D', $release, $m) && (int)$m[1] >= 2) return true;
     return false;
 }
 function dashboardPhpSecurityInventory($text, $cliVersion)
