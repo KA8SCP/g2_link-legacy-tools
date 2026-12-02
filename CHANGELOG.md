@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — v0.5.3 PHP security compatibility candidate
+
+- Recognize AlmaLinux AppStream PHP 8.0.30-8.el9_9.2 and subsequent numeric suffixes in that release series; retain fail-closed behavior for earlier and unrecognized builds.
+- Add package, inventory and wrapper regression cases for EL9.9.
+- Thanks to Darren VK5ADL (VK5RWN) for reporting the issue and providing DNF changelog evidence for both PHP2Shell CVEs. Live installation validation pending.
+
 ## Unreleased tools — installation lessons
 
 - Add --preflight-only with explicit temporary-probe consent, transcripts and cleanup but no dashboard deployment, saved-setting edits, deployment backups or service changes.
