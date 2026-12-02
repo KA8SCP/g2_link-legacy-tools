@@ -12,6 +12,12 @@ foreach (array(
     array('8.0.30','8.el9_8.1','AlmaLinux',true),
     array('8.0.30','8.el9_8.alma.1','AlmaLinux',true),
     array('8.0.30','8.el9_8.1','Unknown',false),
+    array('8.0.30','8.el9_9','AlmaLinux',false),
+    array('8.0.30','8.el9_9.1','AlmaLinux',false),
+    array('8.0.30','8.el9_9.2','AlmaLinux',true),
+    array('8.0.30','8.el9_9.3','AlmaLinux',true),
+    array('8.0.30','8.el9_9.2','Unknown',false),
+    array('8.0.30','8.el9_10.2','AlmaLinux',false),
     array('8.2.33','1.module_el9.8.0+303+1bef6c12','AlmaLinux',false),
     array('8.2.35','1.module_el9.8.0+329+e5668d75','AlmaLinux',true),
     array('8.3.35','1','Vendor',false),array('8.3.36','1','Vendor',true),
@@ -34,4 +40,10 @@ foreach (array(
 }
 $rejected=false; try { dashboardPhpSecurityInventory($inventory,'8.4.27'); } catch (Exception $e) { $rejected=true; }
 verifySecurity($rejected,'CLI mismatch rejected');
+$el9="php-cli\t8.0.30\t8.el9_9.2\tAlmaLinux\nphp-common\t8.0.30\t8.el9_9.2\tAlmaLinux\nphp-fpm\t8.0.30\t8.el9_9.2\tAlmaLinux\n";
+verifySecurity(count(dashboardPhpSecurityInventory($el9,'8.0.30'))===3,'EL9.9 FPM inventory');
+foreach (array(str_replace('8.el9_9.2','8.el9_9.1',$el9),str_replace("php-fpm\t8.0.30\t8.el9_9.2","php-fpm\t8.0.30\t8.el9_9.3",$el9)) as $bad) {
+    $rejected=false; try { dashboardPhpSecurityInventory($bad,'8.0.30'); } catch (Exception $e) { $rejected=true; }
+    verifySecurity($rejected,'EL9.9 unqualified or mixed inventory rejected');
+}
 echo "PHP security prerequisite: $checks checks passed.\n";
