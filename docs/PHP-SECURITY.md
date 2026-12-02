@@ -11,13 +11,16 @@ Use the v0.5.1 release tools or a newer reviewed checkout for this check. The im
 - Additional PHP collection CLI/common/FPM packages are rejected for separate qualification. Unknown vendor backports fail closed; missing changelog entries alone are not used to determine vulnerability.
 - Running Apache/FPM processes are checked for deleted executables or replaced PHP mappings that indicate a required service restart. The installer never restarts them.
 
-Recognized minimums (policy reviewed October 27, 2026):
+Recognized minimums (policy updated December 2, 2026):
 
 | Branch / vendor | Accepted fixed builds |
 | --- | --- |
 | PHP upstream 8.2 / 8.3 / 8.4 / 8.5 | 8.2.35 / 8.3.36 / 8.4.27 / 8.5.12 or later within the same branch |
 | GetPageSpeed EL7 PHP 5.4 | Version 5.4.45, release 20.el7 or later numeric EL7 release; GetPageSpeed vendor metadata required |
 | AlmaLinux EL9 PHP 8.0 | Version 8.0.30, release 8.el9_8.1 or later numeric suffix, or 8.el9_8.alma.1 or later numeric suffix; AlmaLinux vendor metadata required |
+| AlmaLinux EL9.9 PHP 8.0 | Version 8.0.30, release 8.el9_9.2 or later numeric suffix in the same release series; AlmaLinux vendor metadata required |
+
+Darren VK5ADL (VK5RWN) supplied AppStream DNF metadata for php-common 8.0.30-8.el9_9.2, built November 23, 2026, and its changelog entry identifying both CVE-2026-109618 and CVE-2026-109619 (Avoid state corruption via bailout). This is package-specific administrator-supplied evidence, not an independent RPM signature audit. Earlier EL9.9 releases and unrecognized release series remain unqualified.
 
 Known fixed builds on the four gateways are 5.4.45-23.el7 (WB1GOF/VE3TTT), 8.0.30-8.el9_8.1 (K2BWK), and 8.2.35-1.module_el9.8.0+329+e5668d75 (W4CRL). Other legitimate fixes, including earlier Alma modular backports, require a policy update supported by vendor evidence; they are not guessed safe. Future PHP branches likewise require review.
 
