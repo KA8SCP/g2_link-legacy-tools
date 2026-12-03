@@ -82,5 +82,24 @@ preserved site/legacy files and nonfatal short-URL failure.
 
 Keep the existing first-install result scoped: CentOS 7/Apache web readiness,
 deployment and PC/mobile browser acceptance were reported. Do not infer
-RF/remote activity or legacy-page continuity from browser acceptance. Live
-acceptance of preflight-only mode and other web stacks remains pending.
+RF/remote activity or legacy-page continuity from browser acceptance. W4CRL subsequently
+completed the existing-site preflight recorded below.
+
+## v0.5.3 development preflight on W4CRL
+
+Operator-reported qualification on December 2, 2026 for commit
+`672817c026aab7009f6dd908b92dc111740dde82`. W4CRL ran AlmaLinux 9.5
+with Nginx/PHP-FPM and PHP 8.2.35 package release
+`1.module_el9.8.0+329+e5668d75`. All 35 PHP security checks and the
+wrapper, web-readiness and installer-transcript tests passed. Interactive
+`--preflight-only` exited 0, and the fresh-site PHP probe was skipped
+because the destination already had an entry point.
+
+The before/after comparison found all 19 dashboard files and six service
+baselines unchanged. Both dashboard URLs returned HTTP 200 before and after.
+No deployment backup was created, temporary installer work was removed, and
+the retained transcript was mode 0600, root:root. Production remained on v0.5.2.
+
+Darren VK5ADL provided the EL9.9 package evidence. Live validation on his
+VK5RWN AlmaLinux EL9.9 environment and fresh-site field validation remain
+pending. W4CRL exercised an existing deployment using an EL9.8 PHP module build.

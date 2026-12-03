@@ -14,6 +14,20 @@ ask() {
     printf -v "$1" '%s' "${answer:-$3}"
 }
 yes() { local answer; printf '%s [y/N]: ' "$1" >&2; read -r answer; [[ $answer == y || $answer == Y ]]; }
+usage() {
+    printf '%s\n' \
+        'Usage: install-dashboard-interactive.sh [--preflight-only] [--package-dir PATH]' \
+        '       update-dashboard.sh [--preflight-only] [--package-dir PATH] [--directory PATH]' \
+        '                           [--ref TAG_OR_BRANCH] [--check-url LOCAL_URL] [--backup-root PATH]' \
+        '       Either command: --help or -h' \
+        'Preflight checks prerequisites and settings without deploying or creating backups.' \
+        'It writes a private transcript and may briefly create a PHP probe on a fresh site.'
+}
+help_arg=${1:-}
+if [[ $help_arg == --update ]]; then help_arg=${2:-}; fi
+case $help_arg in
+    --help|-h) usage; exit 0 ;;
+esac
 [[ ${EUID:-1} == 0 ]] || die 'Run as root on the gateway.'
 # Capture output before prerequisite checks; stdin stays on the terminal.
 for utility in tee mktemp mkfifo install stat date; do
@@ -73,7 +87,7 @@ while (( $# )); do
                 --package-dir) package_dir=$(realpath -e -- "$2") ;;
             esac
             shift 2 ;;
-        *) die 'Usage: install-dashboard-interactive.sh [--preflight-only] [--package-dir PATH] or update-dashboard.sh [--directory PATH] [--ref TAG_OR_BRANCH] [--check-url LOCAL_URL] [--backup-root PATH]' ;;
+        *) usage >&2; die "Unknown option: $1" ;;
     esac
 done
 work=$(mktemp -d /var/tmp/g2-dashboard-install.XXXXXXXX)
@@ -117,9 +131,13 @@ if ! $update_mode; then
     bash "$security_scripts/check-php-security.sh" || die 'Initial installation stopped: PHP2Shell security prerequisite failed. No dashboard was deployed. Patch/qualify the web PHP runtime first; see docs/PHP-SECURITY.md.'
 fi
 # End initial-install PHP security gate
-printf 'Unified D-STAR Dashboard installation\n'
+if $preflight_only; then
+    printf 'Unified D-STAR Dashboard preflight\n'
+else
+    printf 'Unified D-STAR Dashboard installation\n'
+fi
 printf 'Existing DPlus and working web PHP integration are required; PHP-FPM is not a universal Icom prerequisite.\n'
-printf 'This installs the dashboard only; gateway services and link settings stay unchanged.\n\n'
+printf 'Gateway services and link settings stay unchanged.\n\n'
 if [[ -z $package_dir ]]; then
     ask repo 'GitHub repository URL' 'https://github.com/KA8SCP/g2_link-legacy-tools.git'
     [[ $repo =~ ^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(\.git)?$ ]] || die 'Use a GitHub HTTPS repository URL without credentials.'
@@ -199,7 +217,11 @@ done
 relative=${destination#"$document_root"}
 ask check_url 'Local dashboard URL for HTTP verification' "http://127.0.0.1$relative/index.php"
 [[ $check_url =~ ^https?://(127\.0\.0\.1|localhost|\[::1\])(:[0-9]+)?/ ]] || die 'Verification URL must be local HTTP/HTTPS.'
-ask backup_root 'Backup directory outside the web root' '/var/backups/g2-dashboard'
+backup_prompt='Backup directory outside the web root'
+if $preflight_only; then
+    backup_prompt='Backup directory for a future deployment (outside the web root; validation only)'
+fi
+ask backup_root "$backup_prompt" '/var/backups/g2-dashboard'
 backup_root=$(realpath -m -- "$backup_root")
 [[ $backup_root != / && $backup_root != "$document_root" && $backup_root != "$document_root/"* ]] || die 'Backups must be outside the web root.'
 if ! $preflight_only && [[ ! -e $backup_root ]]; then
@@ -241,11 +263,24 @@ if(file_put_contents($argv[1],$data)!==strlen($data)) exit(1);
 ' "$candidate/dashboard-build.json" "$revision"
 php -r 'require $argv[1]."/dashboard_config.php"; date_default_timezone_set(dashboardConfig("timezone")); echo "Configuration: ",dashboardConfig("callsign"),"\n";' "$candidate"
 
-printf '\nReady to install %s at %s\nRepository: %s\nRef: %s\nCommit: %s\nVerification: %s\nBackup: %s\n' "$gateway" "$destination" "$repo" "$ref" "$revision" "$check_url" "$backup"
-printf 'Fresh sites: test the web route with a temporary token-only PHP entry point, then remove it before deployment. Existing index.php files are preserved.\n'
 if $preflight_only; then
-    printf 'PREFLIGHT ONLY: no dashboard deployment, saved-setting changes, backups or service restarts. A private transcript and temporary probe may be created.\n'
-    yes 'Run the reviewed preflight checks without installing?' || { echo 'Cancelled; dashboard unchanged.'; exit 0; }
+    action='Ready to run preflight for'
+else
+    action='Ready to install'
+fi
+printf '\n%s %s at %s\nRepository: %s\nRef: %s\nCommit: %s\nVerification URL: %s\n' \
+    "$action" "$gateway" "$destination" "$repo" "$ref" "$revision" "$check_url"
+if $preflight_only; then
+    printf 'Backup directory for future deployment: %s (no backup will be created)\n' "$backup_root"
+elif [[ -d $destination ]]; then
+    printf 'Rollback archive: %s\n' "$backup"
+else
+    printf 'New-install records: %s (no prior dashboard directory to archive)\n' "$backup_root"
+fi
+printf 'Fresh sites: test the web route with a temporary token-only PHP entry point, then remove it after the check. Existing index.php files are preserved.\n'
+if $preflight_only; then
+    printf 'PREFLIGHT ONLY: no dashboard deployment, saved-setting changes, backups or service restarts. The private transcript is retained.\n'
+    yes 'Run the reviewed preflight checks without installing?' || { echo 'Preflight cancelled; dashboard unchanged.'; exit 0; }
 else
     yes 'Install this reviewed configuration?' || { echo 'Cancelled; dashboard unchanged.'; exit 0; }
 fi

@@ -262,6 +262,8 @@ complete tools checkout.
 sudo bash scripts/install-dashboard-interactive.sh --preflight-only --package-dir "$PWD"
 ```
 
+Run `bash scripts/install-dashboard-interactive.sh --help` (or `-h`) to show usage without root privileges or a transcript.
+
 It performs the normal prerequisite/package/hash/syntax/site-setting checks and
 asks permission to run the temporary fresh-site web probe. It does not deploy
 the dashboard, update saved settings, create deployment backups, restart
