@@ -22,7 +22,9 @@ Recognized minimums (policy updated December 2, 2026):
 
 Darren VK5ADL (VK5RWN) supplied AppStream DNF metadata for php-common 8.0.30-8.el9_9.2, built November 23, 2026, and its changelog entry identifying both CVE-2026-109618 and CVE-2026-109619 (Avoid state corruption via bailout). This is package-specific administrator-supplied evidence, not an independent RPM signature audit. Earlier EL9.9 releases and unrecognized release series remain unqualified.
 
-Known fixed builds on the four gateways are 5.4.45-23.el7 (WB1GOF/VE3TTT), 8.0.30-8.el9_8.1 (K2BWK), and 8.2.35-1.module_el9.8.0+329+e5668d75 (W4CRL). Other legitimate fixes, including earlier Alma modular backports, require a policy update supported by vendor evidence; they are not guessed safe. Future PHP branches likewise require review.
+Previously qualified fixed builds on four gateways are 5.4.45-23.el7 (WB1GOF/VE3TTT), 8.0.30-8.el9_8.1 (K2BWK), and 8.2.35-1.module_el9.8.0+329+e5668d75 (W4CRL). Other legitimate fixes, including earlier Alma modular backports, require a policy update supported by vendor evidence; they are not guessed safe. Future PHP branches likewise require review.
+
+VK5RWN subsequently passed the installed-package and worker checks on AlmaLinux 9.9 with all three PHP packages at 8.0.30-8.el9_9.2. Darren VK5ADL also reported PHP 8.0.30 execution on the fresh-site probe and production HTTPS route. See [field qualification](RELEASE-READINESS.md#v053-field-qualification-on-vk5rwn--december-4-2026). This is operator-reported evidence, not a signature audit or vulnerability scan.
 
 ## Limits and remediation
 
