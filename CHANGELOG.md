@@ -1,12 +1,12 @@
 # Changelog
 
-## Unreleased — v0.5.3 candidate
+## v0.5.3 — release and field qualification
 
 - Recognize AlmaLinux AppStream PHP 8.0.30-8.el9_9.2 and subsequent numeric suffixes in that release series; retain fail-closed behavior for earlier and unrecognized builds.
 - Add package, inventory and wrapper regression cases for EL9.9.
 - Add transcript-free installer and updater help, and clarify preflight consent and deployment backup messaging.
-- Record the successful W4CRL existing-site preflight on the EL9.8 PHP module build. VK5RWN EL9.9 and fresh-site field validation remain pending.
-- Thanks to Darren VK5ADL (VK5RWN) for reporting the issue and providing DNF changelog evidence for both PHP2Shell CVEs. Live installation validation pending.
+- Record the successful W4CRL existing-site preflight on the EL9.8 PHP module build. VK5RWN subsequently passed EL9.9 fresh-site preflight and reported successful installation, with legacy pages and gateway services preserved.
+- Thanks to Darren VK5ADL (VK5RWN) for reporting the issue and providing DNF changelog evidence for both PHP2Shell CVEs. Thanks also for live installation and logging qualification. Detailed activity acceptance remains pending; site TLS provisioning is separate.
 
 ## Unreleased tools — installation lessons
 
@@ -14,7 +14,7 @@
 - Classify web readiness failures (source/listing/capability/temp/version/routes/backends) instead of a generic HTTP-200 failure.
 - Default to the explicit index.php verification URL and separately report directory URL usability without rolling back a working entry point.
 - Print a PC/mobile, timezone, RF/remote, legacy-page, HTTPS and logging acceptance checklist; preserve scoped first-install evidence.
-- Stable v0.5.2 tags and live gateways are unchanged. New tools need live acceptance after isolated checks.
+- Historical v0.5.2 tags remain unchanged; these tools are included in v0.5.3.
 
 
 ## v0.5.2 — stable activity and installation-readiness release, 2026-10-31
