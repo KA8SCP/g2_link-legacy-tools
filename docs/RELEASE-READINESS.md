@@ -126,8 +126,10 @@ legacy pages and gateway endpoints preserved, and gateway services untouched
 by deployment. The deployed commit and installation transcript have not been
 independently reviewed. Detailed RF/remote activity, timezone and mobile
 acceptance remain to be confirmed. The AREG hostname has a certificate name
-mismatch with the standard Icom *.dstargateway.org certificate; its prior
-state is not independently confirmed. Treat certificate provisioning as site
+mismatch with the standard Icom *.dstargateway.org certificate; Darren subsequently recalled browser certificate errors before the unified
+dashboard installation and reported no indication that the installation caused
+the mismatch. This is operator recollection, not an independent comparison
+of the pre-installation Nginx configuration. Treat certificate provisioning as site
 administration, not an automatic installer change. Do not bypass TLS validation.
 
 Thanks to Darren VK5ADL for the package evidence and field qualification.
