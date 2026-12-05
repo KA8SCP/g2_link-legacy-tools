@@ -1,10 +1,10 @@
 # g2_link legacy tools
 
-Unified D-STAR Dashboard **v0.5.2**, maintained at [KA8SCP/g2_link-legacy-tools](https://github.com/KA8SCP/g2_link-legacy-tools). Stable production release for existing, configured DPlus/g2_link gateways on the documented platforms.
+Unified D-STAR Dashboard **v0.5.3**, maintained at [KA8SCP/g2_link-legacy-tools](https://github.com/KA8SCP/g2_link-legacy-tools). Stable production release for existing, configured DPlus/g2_link gateways on the documented platforms.
 
 The dashboard combines module status, connected clients and chronological activity. It reads existing status pages and logs, distinguishes Local RF from incoming remote/reflector activity, retains available RPT1/RPT2 and callsign suffixes, and refreshes every 60 seconds. Light/dark display is selected per visitor and remembered in that browser. Remote reflector traffic can appear on multiple linked gateways.
 
-This release adds XRF/DExtra activity, preserves reflector history across inbound-client expiry, and includes a fresh-site PHP execution preflight. See [v0.5.2 release notes](docs/releases/v0.5.2.md) and [qualification limits](docs/RELEASE-READINESS.md).
+This release adds AlmaLinux 9.9 PHP package qualification and enhanced preflight tools, retaining the v0.5.2 activity fixes. See [v0.5.3 release notes](docs/releases/v0.5.3.md) and [qualification limits](docs/RELEASE-READINESS.md).
 
 ## Install on an existing gateway
 
@@ -15,7 +15,7 @@ For detailed incoming g2_link activity, verify **`QSO_DETAILS=Y`** in the config
 After installing or updating PHP, complete the [web-runtime readiness steps](docs/INSTALL.md#web-runtime-readiness-before-installation) before running the installer: validate configuration, fully restart Apache/mod_php or the matching PHP-FPM service as appropriate, and verify PHP execution over HTTP. Restarts briefly interrupt web/PHP access and are administrator actions; routine dashboard-only updates do not automatically restart services.
 
 ```bash
-git clone --branch v0.5.2 https://github.com/KA8SCP/g2_link-legacy-tools.git
+git clone --branch v0.5.3 https://github.com/KA8SCP/g2_link-legacy-tools.git
 cd g2_link-legacy-tools
 sudo bash scripts/install-dashboard-interactive.sh --package-dir "$PWD"
 ```
@@ -28,10 +28,9 @@ The v0.5.2 tools also perform a [fresh-site web-readiness check](docs/INSTALL.md
 
 Review the prompted paths, callsign, timezone, ownership and verification URL. Private transcripts, outside-web-root backups, checksums, PHP syntax checks and HTTP verification are included. Deployment/verification failure triggers rollback.
 
-## Check a site without installing (current tools)
+## Check a site without installing
 
-The current `main` tools add a preflight-only mode; the v0.5.2 tagged installer
-does not contain this later option:
+The v0.5.3 tools include preflight-only mode:
 
 ```bash
 sudo bash scripts/install-dashboard-interactive.sh --preflight-only --package-dir "$PWD"
@@ -57,11 +56,11 @@ From a current, reviewed tools checkout:
 sudo bash scripts/update-dashboard.sh
 ```
 
-The updater selects the latest published **stable GitHub Release**, preserves saved site configuration and installed file ownership, and asks for one review confirmation. Use `--ref v0.5.2` to pin this release; `--ref main` explicitly selects development code. It stops on failed release discovery rather than silently selecting development code. See [UPDATING.md](docs/UPDATING.md).
+The updater selects the latest published **stable GitHub Release**, preserves saved site configuration and installed file ownership, and asks for one review confirmation. Use `--ref v0.5.3` to pin this release; `--ref main` explicitly selects development code. It stops on failed release discovery rather than silently selecting development code. See [UPDATING.md](docs/UPDATING.md).
 
 ## Production qualification and limits
 
-Operator results cover WB1GOF (CentOS 7/Apache), W4CRL and K2BWK (AlmaLinux/nginx), and VE3TTT's CentOS first installation. The v0.5 candidate updater was HTTP-verified on WB1GOF and W4CRL. Display testing was reported on iPhone, Android tablet and PC browsers. Automated tests cover history fixtures, configuration preservation, cancellation/rollback, theme persistence and stable-release selection. These are recorded separately in [release qualification](docs/RELEASE-READINESS.md) and [compatibility](docs/COMPATIBILITY.md).
+VK5RWN reported successful v0.5.3 fresh installation on AlmaLinux 9.9; W4CRL passed existing-site preflight. See [field qualification](docs/RELEASE-READINESS.md#v053-field-qualification-on-vk5rwn--december-4-2026). Operator results also cover WB1GOF (CentOS 7/Apache), W4CRL and K2BWK (AlmaLinux/nginx), and VE3TTT's CentOS first installation. The v0.5 candidate updater was HTTP-verified on WB1GOF and W4CRL. Display testing was reported on iPhone, Android tablet and PC browsers. Automated tests cover history fixtures, configuration preservation, cancellation/rollback, theme persistence and stable-release selection. These are recorded separately in [release qualification](docs/RELEASE-READINESS.md) and [compatibility](docs/COMPATIBILITY.md).
 
 Unsupported or incomplete historical link evidence remains Unknown. The external certificate-renewal updater can overwrite web routes or certificate-chain settings; repairing it is outside this dashboard release. Gateway OS/PHP maintenance remains the administrator's responsibility. See [dashboard behavior](docs/DASHBOARD.md), [testing](docs/TESTING.md) and [milestones](CHANGELOG.md).
 
