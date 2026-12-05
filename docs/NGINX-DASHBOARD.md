@@ -77,3 +77,42 @@ does not manage that external tool.
 
 See [PHP runtime readiness](INSTALL.md#web-runtime-readiness-before-installation)
 and [QSO logging](INSTALL.md#g2_link-activity-logging-and-history-retention).
+
+## HTTP-to-HTTPS redirects: VK5RWN example
+
+Darren VK5ADL reported that the default local HTTP verification URL returned
+301. The installer correctly stopped without following redirects. A temporary
+server bound only to 127.0.0.1:8080, with the same document root and existing
+PHP-FPM upstream, passed preflight using
+`http://127.0.0.1:8080/dashboard/index.php`. The following is his sanitized
+site-specific example; review existing access rules and upstream before use.
+
+```nginx
+server {
+    listen 127.0.0.1:8080;
+    server_name localhost;
+    root /var/www/html;
+    index index.php;
+    location = /dashboard { return 301 /dashboard/; }
+    location = /dashboard/index.php {
+        try_files $uri =404;
+        include /etc/nginx/fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_pass php-fpm;
+    }
+    location ^~ /dashboard/ {
+        index index.php;
+        autoindex off;
+        try_files $uri $uri/ =404;
+        location ~* \.php(?:/|$) { return 404; }
+    }
+}
+```
+
+Back up configuration, validate with nginx -t before a controlled reload,
+and remove the temporary listener after acceptance. This tests the local
+route only; separately verify production HTTPS and legacy endpoints. Retain
+the standard Icom *.dstargateway.org certificate; a separate club hostname
+requires its own matching trusted certificate and appropriate SNI virtual
+host configuration. Do not disable certificate validation. Certificate
+issuance, renewal and routing are administrator responsibilities.
