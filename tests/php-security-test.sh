@@ -9,11 +9,17 @@ export SECURITY_EVALUATOR="$root/scripts/check-php-security.php"
 mkdir "$fixture/bin"
 cat > "$fixture/bin/php" <<'EOF'
 #!/usr/bin/env bash
-exec "$SECURITY_REAL_PHP" -r 'require getenv("SECURITY_EVALUATOR"); try { dashboardPhpSecurityInventory(stream_get_contents(STDIN),"5.4.45"); } catch(Exception $e) {fwrite(STDERR,$e->getMessage());exit(1);}'
+exec "$SECURITY_REAL_PHP" -r 'require getenv("SECURITY_EVALUATOR"); try { dashboardPhpSecurityInventory(stream_get_contents(STDIN),getenv("SECURITY_VERSION") ?: "5.4.45"); } catch(Exception $e) {fwrite(STDERR,$e->getMessage());exit(1);}'
 EOF
 cat > "$fixture/bin/rpm" <<'EOF'
 #!/usr/bin/env bash
 if [[ $1 == -qf ]]; then printf '%s' "${SECURITY_OWNER:-php-cli}"; exit; fi
+if [[ ${SECURITY_VERSION:-} == 8.0.30 ]]; then
+ for package in php-cli php-common php-fpm; do
+  printf '%s\t8.0.30\t%s\tAlmaLinux\n' "$package" "${SECURITY_RELEASE:-8.el9_9.2}"
+ done
+ exit
+fi
 for package in php-cli php-common php; do
  printf '%s\t5.4.45\t%s.el7\tGetPageSpeed LLC\n' "$package" "${SECURITY_RELEASE:-23}"
 done
@@ -37,6 +43,12 @@ for scenario in old-package foreign-cli stale-worker; do
   stale-worker) SECURITY_OLD_WORKER=yes bash "$root/scripts/check-php-security.sh" > "$fixture/output" 2>&1 || status=$? ;;
  esac
  [[ $status != 0 ]] || { echo "FAIL: $scenario accepted"; exit 1; }
+done
+SECURITY_VERSION=8.0.30 bash "$root/scripts/check-php-security.sh" > "$fixture/output" 2>&1
+for release in 8.el9_9 8.el9_9.1; do
+ if SECURITY_VERSION=8.0.30 SECURITY_RELEASE="$release" bash "$root/scripts/check-php-security.sh" > "$fixture/output" 2>&1; then
+  echo "FAIL: $release accepted"; exit 1
+ fi
 done
 # Initial install invokes the gate; updater is deliberately outside this scope.
 sed -n '/^# Initial-install PHP security gate/,/^# End initial-install PHP security gate/p' "$root/scripts/install-dashboard-interactive.sh" > "$fixture/gate"

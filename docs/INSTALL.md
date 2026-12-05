@@ -262,6 +262,8 @@ complete tools checkout.
 sudo bash scripts/install-dashboard-interactive.sh --preflight-only --package-dir "$PWD"
 ```
 
+Run `bash scripts/install-dashboard-interactive.sh --help` (or `-h`) to show usage without root privileges or a transcript.
+
 It performs the normal prerequisite/package/hash/syntax/site-setting checks and
 asks permission to run the temporary fresh-site web probe. It does not deploy
 the dashboard, update saved settings, create deployment backups, restart
@@ -339,3 +341,19 @@ install -d -o root -g apache -m 0750 /var/lib/persistent_link_c
 Use the actual PHP worker group at your site. Verify the row over HTTP in both
 flag states during an approved test. If the directory cannot be read, the row
 shows **Restoration status unavailable**.
+
+## VK5RWN installation lessons (v0.5.3)
+
+See the [loopback Nginx readiness example](NGINX-DASHBOARD.md#http-to-https-redirects-vk5rwn-example) and [field qualification record](RELEASE-READINESS.md#v053-field-qualification-on-vk5rwn--december-4-2026).
+A redirect is not proof of PHP execution. Do not bypass the readiness gate or
+TLS validation. Verify production HTTPS separately.
+
+For both DPlus and g2_link, inspect the actual writable log descriptors
+under /proc/PID/fd and /proc/PID/fdinfo. The flags field is octal; bit 02000
+is O_APPEND. Confirm the descriptor targets the current log inode, not a
+deleted or rotated file. An absent persistent descriptor needs further
+investigation for application-managed or syslog logging. Log growth alone
+is not proof of append mode. Verify actual new QSO records after enabling
+QSO_DETAILS=Y and applying the site's controlled service procedure; do not
+restart services merely to test append flags. VK5RWN required only a g2_link
+restart to activate QSO_DETAILS; its append configuration was already correct.

@@ -4,6 +4,22 @@ set -euo pipefail
 root=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 fixture=$(mktemp -d)
 trap 'rm -rf -- "$fixture"' EXIT
+# Help works before the root check and transcript setup for both entry points.
+sed 's|^.*Run as root on the gateway.*$|die "root check reached"|' \
+    "$root/scripts/install-dashboard-interactive.sh" > "$fixture/install-dashboard-interactive.sh"
+cp "$root/scripts/update-dashboard.sh" "$fixture/update-dashboard.sh"
+# The wrapper resolves scripts/ relative to its parent directory.
+mkdir "$fixture/scripts"
+mv "$fixture/"*.sh "$fixture/scripts/"
+for entry in install-dashboard-interactive.sh update-dashboard.sh; do
+    for flag in --help -h; do
+        bash "$fixture/scripts/$entry" "$flag" </dev/null > "$fixture/help" 2> "$fixture/help-error"
+        grep -q "^Usage: " "$fixture/help"
+        grep -q 'Preflight checks prerequisites' "$fixture/help"
+        [[ ! -s $fixture/help-error ]]
+        if grep -q 'Transcript:\|Installer started' "$fixture/help"; then exit 1; fi
+    done
+done
 # Extract the actual logging setup, redirecting its only persistent path.
 sed -n '/^# Capture output before prerequisite checks/,/^# Qualify g2_link/p' \
     "$root/scripts/install-dashboard-interactive.sh" | sed '$d' > "$fixture/setup"

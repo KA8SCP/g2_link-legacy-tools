@@ -77,6 +77,10 @@ find "$fixture/backups" -type f -printf '%f\n' | sort > "$fixture/backups-before
 cp "$UPDATE_TEST_DEST/index.php" "$fixture/preflight-index"
 printf 'y\n' | bash "$fixture/scripts/update-dashboard.sh" --preflight-only "${args[@]}" > "$fixture/preflight-existing" 2>&1
 grep -q 'Preflight completed; dashboard not installed or updated' "$fixture/preflight-existing"
+grep -q 'Ready to run preflight for VE3TTT' "$fixture/preflight-existing"
+grep -q 'Backup directory for future deployment: .* (no backup will be created)' "$fixture/preflight-existing"
+grep -q 'fresh-site probe skipped' "$fixture/preflight-existing"
+if grep -q 'Ready to install\|Rollback archive:\|Install this reviewed configuration' "$fixture/preflight-existing"; then exit 1; fi
 cmp "$fixture/preflight-index" "$UPDATE_TEST_DEST/index.php"
 cmp "$fixture/original-settings" "$UPDATE_TEST_DEST/dashboard.local.php"
 find "$fixture/backups" -type f -printf '%f\n' | sort > "$fixture/backups-after"
@@ -97,13 +101,19 @@ fresh_inputs() {
     printf '%s\n' "$fixture/g2-binary" "$fixture/g2.html" "$fixture/html" "$fresh" \
         'TESTGW' 'UTC' "$fixture/dplus.html" "$fixture/dplus.log" "$fixture/g2.log" \
         "$(id -un)" "$(id -gn)" 'http://127.0.0.1/preflight-dashboard/index.php' \
-        "$fixture/preflight-backups" y
+        "$fixture/preflight-backups" "$1"
 }
-fresh_inputs | bash "$fixture/scripts/install-dashboard-interactive.sh" --preflight-only --package-dir "$root" > "$fixture/preflight-fresh" 2>&1
+fresh_inputs n | bash "$fixture/scripts/install-dashboard-interactive.sh" --preflight-only --package-dir "$root" > "$fixture/preflight-cancel" 2>&1
+grep -q 'Backup directory for a future deployment .*validation only' "$fixture/preflight-cancel"
+grep -q 'Run the reviewed preflight checks without installing?' "$fixture/preflight-cancel"
+grep -q 'Preflight cancelled; dashboard unchanged' "$fixture/preflight-cancel"
+if grep -q 'Web readiness passed\|Preflight completed' "$fixture/preflight-cancel"; then exit 1; fi
+[[ ! -e $fresh && ! -e $fixture/preflight-backups ]]
+fresh_inputs y | bash "$fixture/scripts/install-dashboard-interactive.sh" --preflight-only --package-dir "$root" > "$fixture/preflight-fresh" 2>&1
 grep -q 'Web readiness passed' "$fixture/preflight-fresh"
 grep -q 'Preflight completed; dashboard not installed or updated' "$fixture/preflight-fresh"
 [[ ! -e $fresh && ! -e $fixture/preflight-backups ]]
-if fresh_inputs | UPDATE_TEST_SOURCE=1 bash "$fixture/scripts/install-dashboard-interactive.sh" --preflight-only --package-dir "$root" > "$fixture/preflight-source" 2>&1; then exit 1; fi
+if fresh_inputs y | UPDATE_TEST_SOURCE=1 bash "$fixture/scripts/install-dashboard-interactive.sh" --preflight-only --package-dir "$root" > "$fixture/preflight-source" 2>&1; then exit 1; fi
 grep -q 'Raw PHP source returned' "$fixture/preflight-source"
 [[ ! -e $fresh && ! -e $fixture/preflight-backups ]]
 export UPDATE_TEST_DEST="$fixture/html/dashboard"

@@ -82,5 +82,52 @@ preserved site/legacy files and nonfatal short-URL failure.
 
 Keep the existing first-install result scoped: CentOS 7/Apache web readiness,
 deployment and PC/mobile browser acceptance were reported. Do not infer
-RF/remote activity or legacy-page continuity from browser acceptance. Live
-acceptance of preflight-only mode and other web stacks remains pending.
+RF/remote activity or legacy-page continuity from browser acceptance. W4CRL subsequently
+completed the existing-site preflight recorded below.
+
+## v0.5.3 development preflight on W4CRL
+
+Operator-reported qualification on December 2, 2026 for commit
+`672817c026aab7009f6dd908b92dc111740dde82`. W4CRL ran AlmaLinux 9.5
+with Nginx/PHP-FPM and PHP 8.2.35 package release
+`1.module_el9.8.0+329+e5668d75`. All 35 PHP security checks and the
+wrapper, web-readiness and installer-transcript tests passed. Interactive
+`--preflight-only` exited 0, and the fresh-site PHP probe was skipped
+because the destination already had an entry point.
+
+The before/after comparison found all 19 dashboard files and six service
+baselines unchanged. Both dashboard URLs returned HTTP 200 before and after.
+No deployment backup was created, temporary installer work was removed, and
+the retained transcript was mode 0600, root:root. Production remained on v0.5.2.
+
+Darren VK5ADL provided the EL9.9 package evidence. Subsequent VK5RWN field validation is recorded below. W4CRL exercised an existing deployment using an EL9.8 PHP module build.
+
+## v0.5.3 field qualification on VK5RWN — December 4, 2026
+
+Darren VK5ADL reported successful fresh-site preflight at commit
+`eab2bf902bc59d183ce4eafed2c9d23437de8ca9` on AlmaLinux 9.9, with
+php-cli, php-common and php-fpm 8.0.30-8.el9_9.2. The initial HTTP 301
+was correctly rejected; a loopback-only Nginx listener on 127.0.0.1:8080
+allowed the exact entry-point probe to pass with CLI/web PHP 8.0.30,
+required capabilities, directory URL verification, cleanup and exit 0.
+Transcript: `/var/log/g2-dashboard-install/install-20261204T055915Z.qTWzS7AC.log`.
+
+Both services' stdout/stderr had O_APPEND enabled and no deleted log
+descriptors. DPlus activity was current. Initially g2_link activity was
+absent; Darren enabled QSO_DETAILS=Y and restarted only g2_link, then
+confirmed the startup setting and actual QSO START/END records. The apache
+PHP-FPM worker could read both logs and all three status HTML paths.
+A separate temporary PHP test through the production HTTPS route returned
+HTTP 200 and PHP 8.0.30; the test file and directory were removed.
+
+Darren subsequently reported successful v0.5.3 installation, verified web
+content and Nginx backups, external access to the root and /dashboard/ URLs,
+legacy pages and gateway endpoints preserved, and gateway services untouched
+by deployment. The deployed commit and installation transcript have not been
+independently reviewed. Detailed RF/remote activity, timezone and mobile
+acceptance remain to be confirmed. The AREG hostname has a certificate name
+mismatch with the standard Icom *.dstargateway.org certificate; its prior
+state is not independently confirmed. Treat certificate provisioning as site
+administration, not an automatic installer change. Do not bypass TLS validation.
+
+Thanks to Darren VK5ADL for the package evidence and field qualification.
