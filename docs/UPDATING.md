@@ -78,3 +78,7 @@ The `Dark display` toggle appears in the page header. Off is the existing light 
 ## Qualification
 
 Automated tests cover saved setting parsing, cancellation, backup/rollback, preserving configuration and ownership, package deployment, invalid inputs and theme persistence/error handling. The updater's HTTP boundary is substituted in the isolated shell test; candidate upgrades were operator-confirmed on WB1GOF (CentOS/Apache) and W4CRL (AlmaLinux/nginx). These reports do not imply every fault case was exercised on each live site. No production gateway was changed during development. See TESTING.md and RELEASE-READINESS.md for the broader qualification matrix.
+
+## STEP 5F — Post-upgrade acceptance testing
+
+After the official updater returns success, complete the [STEP 5F checklist](TESTING.md#step-5f--post-upgrade-acceptance-testing). Record installed version/revision, validated local HTTPS, expected page content, legacy route and reflector-link continuity, source freshness, protected-file checksums, rollback archive integrity and service continuity. Capture the pre-upgrade baseline first. Separately check external access, browser display and real radio activity. See the [K2BWK v0.5.3 production example](RELEASE-READINESS.md#v053-k2bwk-step-5f--post-upgrade-acceptance-testing-december-16-2026).
