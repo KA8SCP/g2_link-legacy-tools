@@ -1,6 +1,8 @@
 # Dashboard production release qualification
 
-Current release: **v0.5.2**, October 31, 2026. See [v0.5.2 notes](releases/v0.5.2.md). It promotes the activity fixes below and includes the isolated-tested fresh-site web-readiness gate. One operator-reported fresh installation has since passed web readiness and final HTTP deployment verification on CentOS 7/Apache. The operator subsequently confirmed browser acceptance on PC and a mobile device. Device/browser versions were not supplied. RF/remote activity and legacy-page continuity checks remain separate; live Nginx/FPM preflight qualification is also separate. Historical v0.5.0/v0.5.1 evidence below remains separately scoped.
+Current published release: **v0.5.3**. See [v0.5.3 notes](releases/v0.5.3.md) and the [K2BWK existing-site upgrade acceptance](#v053-k2bwk-step-5f--post-upgrade-acceptance-testing-december-16-2026) below.
+
+Historical stable release: **v0.5.2**, October 31, 2026. See [v0.5.2 notes](releases/v0.5.2.md). It promotes the activity fixes below and includes the isolated-tested fresh-site web-readiness gate. One operator-reported fresh installation has since passed web readiness and final HTTP deployment verification on CentOS 7/Apache. The operator subsequently confirmed browser acceptance on PC and a mobile device. Device/browser versions were not supplied. RF/remote activity and legacy-page continuity checks remain separate; live Nginx/FPM preflight qualification is also separate. Historical v0.5.0/v0.5.1 evidence below remains separately scoped.
 
 Release date: October 27, 2026. Package version 0.5.0; stable tag v0.5.0. Production scope is the read-only dashboard and its install/update tooling for existing configured gateways. It is not a release of g2_link, DPlus, Icom software, MonLink, or an OS image.
 
@@ -10,7 +12,7 @@ Release date: October 27, 2026. Package version 0.5.0; stable tag v0.5.0. Produc
 | --- | --- |
 | WB1GOF: CentOS 7, Apache/PHP 5.4 | Sparse-log fix returned HTTP 200 in 10.086 seconds; fresh Local RF event correctly associated DCS049 C and RPT1/RPT2. v0.5 candidate updater preserved callsign, timezone, paths and apache:apache ownership; hashes, PHP syntax, HTTP verification and transcript completed with exit 0. |
 | W4CRL: AlmaLinux 9, nginx/PHP-FPM | Candidate updater installed the expected revision. Live page inspection confirmed W4CRL settings, W4CRL local records and incoming REF030 C activity. Operator confirmed the apparent cross-gateway data issue was legitimate shared reflector traffic. Existing ownership is nginx:nginx. |
-| K2BWK: AlmaLinux 9.7, nginx/PHP-FPM | Prior dashboard updates were reported complete; g2_link logging append mode was verified. Existing ownership apache:nginx is retained by the updater. Latest updater-specific acceptance is not separately claimed. |
+| K2BWK: AlmaLinux 9.7, nginx/PHP-FPM | Prior dashboard updates were reported complete; g2_link logging append mode was verified. Existing ownership apache:nginx is retained by the updater. The v0.5.3 upgrade passed local technical acceptance on December 16; see the dedicated STEP 5F record below. |
 | VE3TTT: CentOS 7, Apache/PHP 5.4 | First dashboard installation HTTP-verified after PHP installation and a full Apache restart. Correct footer/activity was confirmed. QSO_DETAILS was enabled by the administrator, DCS405 A activity verified, append logging corrected, rotation rule debug-validated. Latest updater-specific acceptance is not separately claimed. |
 | iPhone, Android tablet, PC browsers | Operator reported successful display testing of the candidate dashboard, including the clarified activity presentation; light/dark display was also positively reviewed. Individual browser/OS versions were not supplied. |
 
@@ -133,3 +135,56 @@ of the pre-installation Nginx configuration. Treat certificate provisioning as s
 administration, not an automatic installer change. Do not bypass TLS validation.
 
 Thanks to Darren VK5ADL for the package evidence and field qualification.
+
+## v0.5.3 K2BWK STEP 5F — Post-upgrade acceptance testing (December 16, 2026)
+
+**Result: PASS — dashboard deployment and local technical acceptance.** Operator-supplied production console evidence at approximately 11:10 EST, following the official updater. This is an existing-site upgrade, not a fresh installation or a remote link-control test.
+
+| Baseline | Value |
+| --- | --- |
+| Gateway | K2BWK, Icom G3.20 (`dstar_gw-3.20-1.el9.x86_64`) |
+| Platform | AlmaLinux 9.7; Nginx/PHP-FPM 8.0.30; dashboard ownership apache:nginx |
+| Upgrade | 0.5.2-rc.2 → **0.5.3**, exact published tag |
+| Reviewed/installed source revision | `eab2bf902bc59d183ce4eafed2c9d23437de8ca9` |
+| Native applications | DPlus 2.3d; g2_link 4.00; g2_lh/native dashboard v2.04a |
+| Preflight | Official preflight-only run exited 0; existing entry point preserved; checksums, PHP syntax and existing local HTTP routes passed |
+| Deployment | Official updater completed successfully; saved site configuration retained byte for byte |
+
+### Acceptance evidence
+
+| STEP 5F check | Observed outcome |
+| --- | --- |
+| Installed identity | PASS — version 0.5.3; recorded build revision matches the reviewed release |
+| Local production HTTPS | PASS — HTTP 200, TLS verification result 0; unified entry point rendered in 3.49 s |
+| Required rendered content | PASS — K2BWK, 0.5.3, Unified Last Heard, RF Command Reference, Remote Users, Software & Sources |
+| PHP diagnostics | PASS — no matching diagnostic output in the response |
+| Legacy and unified routes | PASS — all five returned HTTP 200 with successful TLS verification (see below) |
+| Reflector link continuity | PASS — B remained linked to REF030 B; C remained linked to REF010 C; no g2_link reflector connection reported |
+| Status source freshness | PASS — DPlus status and native g2_link dashboard freshly updated; empty RPT_STATUS.txt was freshly updated. DPlus log was current; g2_link log had not advanced since its last restart (no live g2_link traffic tested) |
+| Native dashboard | PASS — native fs.html identifies Dashboard v2.04a; native daemon version remained 4.00 |
+| Activity configuration | PASS — QSO_DETAILS=Y found in configuration; live post-upgrade QSO/association testing not performed |
+| Protected files | PASS — g2_link, g2_link.cfg, g2_lh, g2_lh.cpp, MonLink, nginx.conf and dashboard.local.php matched their pre-upgrade checksums |
+| Rollback archive | PASS — official private archive existed and passed archive-integrity verification; a live rollback was not required |
+| Service continuity | PASS — g2_link process, start timestamp and restart count (2049) unchanged through the upgrade |
+
+Local HTTPS route times from the acceptance transcript (seconds, approximate):
+
+| Route | HTTP | TLS verification result | Time |
+| --- | ---: | ---: | ---: |
+| / | 200 | 0 | 0.019 |
+| /status.html | 200 | 0 | 0.021 |
+| /fs.html | 200 | 0 | 0.020 |
+| /dashboard/ | 200 | 0 | 3.299 |
+| /dashboard/index.php | 200 | 0 | 3.251 |
+
+The local HTTPS requests used the gateway's production hostname resolved to loopback with certificate validation enabled. The official rollback archive was retained outside the document root under `/var/backups/g2-dashboard/`.
+
+### Remaining qualification and separate maintenance
+
+- External browser reachability, desktop/mobile visual checks, timezone and fresh RF/remote activity comparisons are not established by this console test.
+- The published v0.5.3 unified dashboard still truncates the alphabetic suffix of the native g2_lh version in its display (v2.04 rather than v2.04a). A corrected parser passed an offline regression test; it was not applied to the tagged package.
+- Robert VY1RG's g2_lh v2.04a patch was separately validated in an isolated network namespace and installed on December 14. The legacy crash was reproduced in the test; the patched candidate produced HTML successfully. The native g2_lh dashboard continued to refresh, and no subsequent g2_lh core dumps were reported through the December 16 stability check.
+- Two independent native **g2_link** SIGSEGV events were observed before the dashboard upgrade, on December 15 and 16. They are not g2_lh crashes and are not fixed by the Unified Dashboard update. The service was active and stable during deployment with no additional restart observed in STEP 5F. Track daemon diagnosis and future reflector-control qualification separately.
+- Remote link management proposed for v0.6.0 was neither deployed nor tested by this upgrade. The v0.5.3 dashboard remains read-only.
+
+Use the repeatable [STEP 5F acceptance checklist](TESTING.md#step-5f--post-upgrade-acceptance-testing) on other gateways. Site-specific results must not be generalized to untested platforms or all radio/linking functions.
