@@ -19,6 +19,71 @@ The latest-release selector is tested to accept a published stable tag and rejec
 7. Exercise intentional cancellation, missing prerequisites, hash failure, unreadable inputs, unsafe paths/symlinks, failed HTTP rollback and backup restoration on an isolated test system rather than a working gateway.
 8. Check archive continuity, clock/restart boundaries, sparse logs and copytruncate/append interaction. Actual rotation scheduling remains locally administered.
 
+## STEP 5F — Post-upgrade acceptance testing
+
+Run these checks after each **successful dashboard-only upgrade**, before declaring the site accepted. Capture a pre-upgrade baseline first (dashboard configuration and protected gateway-file checksums, current service state, link status and source freshness). Retain the installer transcript and rollback record. These checks are read-only; do not restart a gateway service, issue an RF/link command, change a timer or edit web configuration to make a check pass.
+
+| Check | Acceptance criterion |
+| --- | --- |
+| Installed identity | `dashboard_release.php` and `dashboard-build.json` match the intended version and reviewed source revision; the rendered footer agrees. |
+| HTTPS/PHP | Correct production hostname; certificate validation succeeds; actual dashboard returns HTTP 200 and renders PHP, not source code or an unrelated proxy page. |
+| Required dashboard content | Correct gateway callsign, expected version, Unified Last Heard, RF Command Reference, Remote Users, Software & Sources; no PHP warnings, fatal errors or parse errors in the response. |
+| Legacy route continuity | Existing root, DPlus status and native g2_link pages still work; verify both the unified dashboard directory and explicit PHP entry point. Adapt the legacy paths to the site. |
+| Link continuity | Compare current DPlus and g2_link link state to the pre-upgrade baseline; no unexpected changes attributable to the upgrade. Do not infer RF idle from an empty g2_link status file. |
+| Source freshness | Check configured status HTML, native dashboard, and both logs against their expected update cadence. A quiet log may legitimately have an older timestamp; investigate stale status independently. |
+| Activity prerequisites | Read the native dashboard version and check `QSO_DETAILS=Y` in the configuration used by g2_link. Verify it is active and real QSO records appear when traffic is available. |
+| Protected files | Compare saved SHA-256 baselines: g2_link executable/config, g2_lh executable/source if present, MonLink executable if present, applicable web-server configuration, and `dashboard.local.php`. Existing ownership and settings must be preserved. |
+| Rollback | Confirm the updater's private, outside-web-root archive exists and is readable as an archive; retain its path and transcript. Archive integrity is not proof of a live restore. Exercise restoration separately on an isolated system. |
+| Service continuity | Compare service states and, where supported, g2_link MainPID, restart counter and start timestamp. A pre-existing service fault is recorded separately; never claim that a dashboard upgrade repairs the gateway daemon. |
+
+### Example local HTTPS verification (Nginx/Icom G3.20)
+
+Use the site's actual hostname, routes, installed version and configured filesystem paths. On a gateway with a production TLS listener on loopback and a valid certificate for its hostname, run as the administrator:
+
+```bash
+(
+set -euo pipefail
+umask 077
+HOST="your-gateway.dstargateway.org"  # replace with the actual TLS hostname
+APP="/var/www/html/dashboard"
+EXPECTED_VERSION="0.5.3"              # replace with the installed release
+EXPECTED_CALLSIGN="YOURCALL"          # replace with the gateway callsign
+BODY=$(mktemp)
+trap 'rm -f -- "$BODY"' EXIT
+
+cat "$APP/dashboard_release.php" "$APP/dashboard-build.json"
+for ROUTE in / /status.html /fs.html /dashboard/ /dashboard/index.php; do
+    RESULT=$(curl --fail --silent --show-error --max-time 60 \
+        --resolve "$HOST:443:127.0.0.1" \
+        --output "$BODY" \
+        --write-out '%{http_code} %{ssl_verify_result}' \
+        "https://$HOST$ROUTE")
+    printf '%s: HTTP/TLS %s\n' "$ROUTE" "$RESULT"
+    test "$RESULT" = "200 0"
+    case "$ROUTE" in
+        /dashboard/|/dashboard/index.php)
+            for MARKER in "$EXPECTED_CALLSIGN" "$EXPECTED_VERSION" \
+                "Unified Last Heard" "RF Command Reference" \
+                "Remote Users" "Software &amp; Sources"; do
+                grep -Fq -- "$MARKER" "$BODY"
+            done
+            if grep -Eiq '(<\?php|Fatal error:|Parse error:|Warning:)' "$BODY"; then
+                echo "Unexpected PHP source or diagnostic output"
+                exit 1
+            fi
+            ;;
+    esac
+done
+echo "PASS: local HTTPS and expected dashboard content"
+)
+```
+
+This checks the local production virtual host with normal certificate validation and the correct TLS hostname. Never use `curl -k`. A site without this loopback TLS route must use its own trusted verification route. Local HTTPS is distinct from external/router reachability; verify the public URL separately from a remote browser.
+
+Complete the remaining table items using the site's pre-upgrade baseline and paths. Record outcomes as **PASS**, **FAIL**, or **Not tested**. Browser appearance (desktop/mobile, filters and theme), actual Local RF and remote/reflector traffic, and external access are separate acceptance checks; do not infer them from HTTP status or static content alone. If any required deployment check fails, investigate and use the documented [rollback procedure](ROLLBACK.md) as appropriate.
+
+A completed production example is recorded in [K2BWK v0.5.3 acceptance](RELEASE-READINESS.md#v053-k2bwk-step-5f--post-upgrade-acceptance-testing-december-16-2026).
+
 ## Historical qualification notes
 # Release and gateway acceptance tests
 
